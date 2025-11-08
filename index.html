@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RESTORAN Boshqaruv Tizimi (ROMS) - HTML/CSS/JS</title>
+    
+    <style>
+        /* ROMS Ranglar va Stillari */
+        :root {
+            --bg-dark: #0a0e27;
+            --bg-medium: #16213e;
+            --bg-light: #1f4068;
+            --accent: #00d4ff; /* Moviy */
+            --success: #00ff88; /* Yashil */
+            --warning: #ffa500; /* Sariq */
+            --danger: #ff4757; /* Qizil */
+            --text: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            color: var(--text);
+        }
+
+        .main-container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-medium);
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            font-size: 36px;
+            color: var(--accent);
+            margin: 0;
+        }
+
+        .logo p {
+            color: var(--success);
+            font-size: 12px;
+        }
+
+        .sidebar button {
+            display: block;
+            width: 100%;
+            background: none;
+            color: var(--text);
+            padding: 15px 20px;
+            border: none;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .sidebar button:hover, .sidebar button.active {
+            background-color: var(--bg-light);
+            font-weight: bold;
+        }
+
+        /* Content Area */
+        .content {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+            height: 100%;
+        }
+
+        .active-page {
+            display: block;
+        }
+
+        /* POS Layout */
+        .pos-layout {
+            display: grid;
+            grid-template-columns: 1fr 3fr 2fr; /* Stol, Menu, Buyurtma */
+            gap: 20px;
+            height: calc(100% - 70px);
+        }
+
+        .table-section, .menu-section, .order-section {
+            background-color: var(--bg-medium);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-y: auto;
+        }
+
+        h2 { color: var(--accent); }
+        h3 { color: var(--success); margin-top: 0; }
+
+        /* Stol tugmalari */
+        .table-buttons-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .table-btn {
+            padding: 15px 5px;
+            border: none;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.1s;
+            height: 60px;
+            font-size: 14px;
+        }
+        .table-btn:hover {
+            transform: scale(1.03);
+        }
+
+        .table-status-Bo'sh { background-color: var(--success); color: var(--bg-dark); }
+        .table-status-Band { background-color: var(--warning); color: var(--bg-dark); }
+        .table-status-To'lovKutilyapti { background-color: var(--accent); color: var(--bg-dark); }
+        .table-btn.selected {
+            box-shadow: 0 0 0 4px var(--text);
+        }
+        
+        /* Stol qo'shish tugmasi */
+        .add-table-btn {
+            background-color: var(--warning);
+            color: var(--bg-dark);
+            padding: 10px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            width: 100%;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Menu Section */
+        .category-tabs {
+            display: flex;
+            margin-bottom: 10px;
+            background-color: var(--bg-light);
+            border-radius: 5px;
+            padding: 5px;
+        }
+
+        .category-tabs button {
+            background: none;
+            color: var(--text);
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+
+        .category-tabs button.active-cat {
+            background-color: var(--bg-medium);
+            border-radius: 4px;
+        }
+
+        .menu-items-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        .menu-item-btn {
+            background-color: var(--bg-medium);
+            color: var(--text);
+            padding: 15px;
+            border: 1px solid var(--bg-light);
+            border-radius: 5px;
+            cursor: pointer;
+            height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .menu-item-btn:hover {
+            background-color: var(--bg-light);
+        }
+        .menu-item-btn strong {
+            color: var(--success);
+        }
+
+        /* Order Section */
+        .order-section {
+            display: flex;
+            flex-direction: column;
+        }
+        #current-order-title {
+            color: var(--warning); 
+        }
+
+        .order-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--bg-light);
+            font-size: 14px;
+        }
+        .order-item-info {
+            flex-grow: 1;
+        }
+        .item-controls {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .item-controls button {
+            background-color: var(--bg-light);
+            color: var(--text);
+            border: none;
+            padding: 3px 8px;
+            cursor: pointer;
+            border-radius: 3px;
+        }
+        .item-controls button:hover {
+            background-color: var(--accent);
+        }
+
+        .total-area {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            margin-top: 10px;
+            border-top: 2px solid var(--accent);
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .action-btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 5px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .send-kds-btn { background-color: var(--success); color: var(--bg-dark); }
+        .checkout-btn { background-color: var(--accent); color: var(--bg-dark); }
+
+        .send-kds-btn:hover { background-color: #00e078; }
+        .checkout-btn:hover { background-color: #00b0d0; }
+
+        /* KDS Style */
+        .kds-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            padding-top: 10px;
+        }
+
+        .kds-ticket {
+            background-color: var(--bg-medium);
+            border-radius: 8px;
+            padding: 15px;
+            border-left: 5px solid var(--warning);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .kds-ticket h4 {
+            margin-top: 0;
+            color: var(--warning);
+        }
+
+        .kds-ticket ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .kds-ticket li {
+            padding: 5px 0;
+            border-bottom: 1px dashed var(--bg-light);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .kds-ticket button {
+            background-color: var(--success);
+            color: var(--bg-dark);
+            border: none;
+            padding: 8px 12px;
+            margin-top: 10px;
+            width: 100%;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .kds-ticket.finished {
+            opacity: 0.6;
+            border-left-color: var(--success);
+        }
+        .kds-ticket.finished h4 {
+            color: var(--success);
+        }
+
+        /* Menu Management Style */
+        .menu-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            background-color: var(--bg-medium);
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .menu-form input, .menu-form select, .menu-form button {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid var(--bg-light);
+        }
+
+        .menu-form input, .menu-form select {
+            flex-grow: 1;
+            background-color: var(--bg-light);
+            color: var(--text);
+        }
+        .menu-form button {
+            background-color: var(--accent);
+            color: var(--bg-dark);
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .menu-list-management {
+            list-style: none;
+            padding: 0;
+        }
+
+        .menu-list-management li {
+            background-color: var(--bg-medium);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .menu-list-management li span {
+            color: var(--warning);
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .menu-list-management li button {
+            background-color: var(--danger);
+            color: var(--text);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        /* Modal */
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+        }
+
+        .modal-content {
+            background-color: var(--bg-medium);
+            margin: 15% auto;
+            padding: 30px;
+            border: 1px solid var(--accent);
+            width: 400px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .close-btn {
+            color: var(--text);
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0 20px 0;
+            border-radius: 5px;
+            border: 1px solid var(--bg-light);
+            background-color: var(--bg-light);
+            color: var(--text);
+        }
+
+        .modal-content button {
+            background-color: var(--success);
+            color: var(--bg-dark);
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            width: 100%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .modal-content strong {
+            color: var(--warning);
+        }
+
+        /* Hisobotlar uchun stil */
+        #reports-container p {
+            font-size: 1.2em;
+            padding: 10px;
+            background-color: var(--bg-medium);
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        #completed-orders-list li {
+            background-color: var(--bg-medium);
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 5px solid var(--success);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>ROMS</h1>
+                <p>Restoran Boshqaruvi</p>
+            </div>
+            <nav>
+                <button onclick="switchPage('pos')" data-page="pos" class="active">🛒 POS (Buyurtma)</button>
+                <button onclick="switchPage('kds')" data-page="kds">👨‍🍳 Oshxona (KDS)</button>
+                <button onclick="switchPage('menu')" data-page="menu">🍽️ Menu Boshqaruvi</button>
+                <button onclick="switchPage('reports')" data-page="reports">📈 Hisobotlar</button>
+            </nav>
+        </div>
+
+        <div class="content">
+            
+            <div id="pos-page" class="page active-page">
+                <h2>🛒 POS - Buyurtma Qabul qilish</h2>
+                <div class="pos-layout">
+                    <div class="table-section">
+                        <h3>Stol Tanlash</h3>
+                        <button class="action-btn add-table-btn" onclick="addTable()">➕ Stol Qo'shish</button>
+                        <div class="table-buttons-container" id="table-buttons-container">
+                            </div>
+                    </div>
+                    
+                    <div class="menu-section">
+                        <div id="category-tabs" class="category-tabs">
+                             </div>
+                        <div id="menu-items-container" class="menu-items-container">
+                             </div>
+                    </div>
+                    
+                    <div class="order-section">
+                        <h3 id="current-order-title">Buyurtma: STOL TANLANMAGAN</h3>
+                        <ul id="order-list" class="order-list">
+                            </ul>
+                        <div class="total-area">
+                            <span>Jami:</span>
+                            <span id="total-amount">0 so'm</span>
+                        </div>
+                        <button class="action-btn send-kds-btn" onclick="sendOrderToKDS()">✅ Buyurtma Yuborish</button>
+                        <button class="action-btn checkout-btn" onclick="openCheckoutModal()">💳 HISOB-KITOB</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="kds-page" class="page">
+                <h2>👨‍🍳 Oshxona Display Tizimi (KDS)</h2>
+                <div id="kds-container" class="kds-container">
+                    <p class="placeholder">Aktiv buyurtmalar shu yerda ko'rinadi.</p>
+                </div>
+            </div>
+
+            <div id="menu-page" class="page">
+                <h2>🍽️ Menu Boshqaruvi</h2>
+                <div id="menu-management-container">
+                    <form id="menu-item-form" class="menu-form">
+                        <input type="text" id="item-name" placeholder="Nomi" required>
+                        <input type="number" id="item-price" placeholder="Narxi (so'm)" required min="1000">
+                        <select id="item-category" required>
+                            <option value="">Kategoriyani tanlang</option>
+                            <option value="Ichimliklar">Ichimliklar</option>
+                            <option value="Taomlar">Taomlar</option>
+                            <option value="Desertlar">Desertlar</option>
+                            <option value="Salatlar">Salatlar</option>
+                        </select>
+                        <button type="submit">➕ Menu Mahsulotini Qo'shish</button>
+                    </form>
+                    
+                    <h3>Aktiv Menu Ro'yxati</h3>
+                    <ul id="menu-list" class="menu-list-management">
+                        </ul>
+                </div>
+            </div>
+            
+            <div id="reports-page" class="page">
+                <h2>📈 Sotuv Hisoboti</h2>
+                <div id="reports-container">
+                    <p>Jami Sotuvlar: <strong id="total-sales-amount">0 so'm</strong></p>
+                    <h3>Yakunlangan Buyurtmalar Ro'yxati</h3>
+                    <ul id="completed-orders-list" class="menu-list-management">
+                        </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="checkout-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeCheckoutModal()">&times;</span>
+            <h3>HISOB-KITOB</h3>
+            <p id="modal-table-info"></p>
+            <p>Umumiy summa: <strong id="modal-total"></strong></p>
+            <label for="discount-input">Chegirma (%):</label>
+            <input type="number" id="discount-input" value="0" min="0" max="100">
+            <p>Yakuniy to'lov: <strong id="modal-final-total"></strong></p>
+            <button onclick="finalizeOrder()">To'lovni Tasdiqlash</button>
+        </div>
+    </div>
+
+    <script>
+        // Global Ma'lumotlar
+        let tables = [];
+        let currentMenu = [];
+        let kdsOrders = [];
+        let completedOrders = []; 
+        let selectedTable = null;
+        let currentDiscount = 0;
+
+
+        // -------------- LOCAL STORAGE FUNKSIYALARI ----------------
+
+        function loadData() {
+            // Stollar
+            const savedTables = localStorage.getItem('romsTables');
+            if (savedTables) {
+                tables = JSON.parse(savedTables);
+            } else {
+                // Agar birinchi marta ishga tushayotgan bo'lsa, 10 ta stol yaratish
+                for (let i = 1; i <= 10; i++) {
+                    tables.push({ id: i, name: `Stol #${i}`, status: "Bo'sh", order: [], total: 0 });
+                }
+            }
+
+            // Menu
+            const savedMenu = localStorage.getItem('romsMenu');
+            if (savedMenu) {
+                currentMenu = JSON.parse(savedMenu);
+            } else {
+                // Namuna menu
+                currentMenu = [
+                    { id: 1, name: "Lag'mon", price: 35000, category: "Taomlar" },
+                    { id: 2, name: "Choy (Ko'k)", price: 8000, category: "Ichimliklar" },
+                    { id: 3, name: "Salat Achchiq-chuchuk", price: 15000, category: "Salatlar" },
+                    { id: 4, name: "Muzqaymoq", price: 12000, category: "Desertlar" },
+                ];
+            }
+            
+            // KDS Buyurtmalar
+            const savedKDS = localStorage.getItem('romsKDS');
+            if (savedKDS) {
+                kdsOrders = JSON.parse(savedKDS);
+            } 
+            
+            // Yakunlangan Buyurtmalar (Hisobotlar uchun)
+            const savedCompleted = localStorage.getItem('romsCompletedOrders'); 
+            if (savedCompleted) {
+                completedOrders = JSON.parse(savedCompleted);
+            } 
+            
+            saveData(); // Barcha o'zgarishlarni saqlash (yangi massivlar ham)
+        }
+
+        function saveData() {
+            localStorage.setItem('romsTables', JSON.stringify(tables));
+            localStorage.setItem('romsMenu', JSON.stringify(currentMenu));
+            localStorage.setItem('romsKDS', JSON.stringify(kdsOrders));
+            localStorage.setItem('romsCompletedOrders', JSON.stringify(completedOrders)); 
+        }
+
+        // ------------------- UI RENDER FUNKSIYALARI -------------------
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active-page');
+            });
+            document.getElementById(`${pageId}-page`).classList.add('active-page');
+            
+            document.querySelectorAll('.sidebar button').forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.getAttribute('data-page') === pageId) {
+                    btn.classList.add('active');
+                }
+            });
+
+            // Sahifalarni yangilash
+            if (pageId === 'pos') {
+                renderTables();
+                renderMenu();
+                renderOrder();
+            } else if (pageId === 'kds') {
+                renderKDS();
+            } else if (pageId === 'menu') {
+                renderMenuManagement();
+            } else if (pageId === 'reports') {
+                renderReports();
+            }
+        }
+
+
+        // ** POS RENDER **
+
+        function renderTables() {
+            const container = document.getElementById('table-buttons-container');
+            container.innerHTML = '';
+
+            tables.forEach(table => {
+                const button = document.createElement('button');
+                button.className = `table-btn table-status-${table.status.replace(/\s/g, '')}`;
+                button.innerHTML = `
+                    ${table.name} <br>
+                    <small>${table.status}</small>
+                `;
+                button.onclick = () => selectTable(table.id);
+
+                if (selectedTable && selectedTable.id === table.id) {
+                    button.classList.add('selected');
+                }
+
+                container.appendChild(button);
+            });
+        }
+
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu-items-container');
+            const categoryTabsContainer = document.getElementById('category-tabs');
+            menuContainer.innerHTML = '';
+            categoryTabsContainer.innerHTML = '';
+
+            const categories = [...new Set(currentMenu.map(item => item.category))];
+            const activeCategory = categoryTabsContainer.querySelector('.active-cat')?.textContent || categories[0];
+
+            // Kategoriya tugmalari
+            categories.forEach(category => {
+                const button = document.createElement('button');
+                button.textContent = category;
+                if (category === activeCategory) {
+                    button.classList.add('active-cat');
+                }
+                button.onclick = () => {
+                    document.querySelectorAll('.category-tabs button').forEach(btn => btn.classList.remove('active-cat'));
+                    button.classList.add('active-cat');
+                    renderMenu(); 
+                };
+                categoryTabsContainer.appendChild(button);
+            });
+            
+            // Menu mahsulotlari
+            currentMenu
+                .filter(item => item.category === activeCategory)
+                .forEach(item => {
+                    const button = document.createElement('button');
+                    button.className = 'menu-item-btn';
+                    button.innerHTML = `
+                        ${item.name}
+                        <strong>${item.price.toLocaleString('uz-UZ')} so'm</strong>
+                    `;
+                    button.onclick = () => addItemToOrder(item);
+                    menuContainer.appendChild(button);
+                });
+        }
+
+        function renderOrder() {
+            const orderList = document.getElementById('order-list');
+            const totalAmountSpan = document.getElementById('total-amount');
+            const title = document.getElementById('current-order-title');
+            orderList.innerHTML = '';
+            let total = 0;
+
+            if (!selectedTable) {
+                title.textContent = "Buyurtma: STOL TANLANMAGAN";
+                totalAmountSpan.textContent = "0 so'm";
+                document.querySelector('.send-kds-btn').disabled = true;
+                document.querySelector('.checkout-btn').disabled = true;
+                return;
+            }
+
+            title.textContent = `Buyurtma: ${selectedTable.name}`;
+            document.querySelector('.send-kds-btn').disabled = false;
+            document.querySelector('.checkout-btn').disabled = false;
+
+            selectedTable.order.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'order-item';
+                
+                li.innerHTML = `
+                    <div class="order-item-info">
+                        ${item.name} x ${item.quantity} 
+                        <small>(${item.price.toLocaleString('uz-UZ')} so'm)</small>
+                    </div>
+                    <div class="item-controls">
+                        <button onclick="changeQuantity(${index}, -1)">-</button>
+                        <span>${(item.price * item.quantity).toLocaleString('uz-UZ')}</span>
+                        <button onclick="changeQuantity(${index}, 1)">+</button>
+                    </div>
+                `;
+                orderList.appendChild(li);
+                total += item.price * item.quantity;
+            });
+
+            selectedTable.total = total;
+            totalAmountSpan.textContent = total.toLocaleString('uz-UZ') + " so'm";
+            saveData();
+        }
+
+        // ** KDS RENDER **
+
+        function renderKDS() {
+            const kdsContainer = document.getElementById('kds-container');
+            kdsContainer.innerHTML = '';
+            
+            if (kdsOrders.length === 0) {
+                kdsContainer.innerHTML = '<p class="placeholder" style="color: var(--warning);">Hozircha tayyorlanishi kerak bo\'lgan buyurtmalar yo\'q.</p>';
+                return;
+            }
+
+            kdsOrders.forEach((order, index) => {
+                const ticket = document.createElement('div');
+                ticket.className = `kds-ticket ${order.status === 'Tayyor' ? 'finished' : ''}`;
+                
+                const orderListHTML = order.items.map(item => `
+                    <li>${item.quantity} x ${item.name}</li>
+                `).join('');
+
+                ticket.innerHTML = `
+                    <h4>${order.tableName}</h4>
+                    <small>${new Date(order.time).toLocaleTimeString('uz-UZ')}</small>
+                    <ul>${orderListHTML}</ul>
+                    ${order.status !== 'Tayyor' ? `<button onclick="completeKDSOrder(${index})">✅ Buyurtma Tayyor</button>` : `<p style="color: var(--success); font-weight: bold;">✅ Buyurtma Tayyor</p>`}
+                `;
+                
+                kdsContainer.appendChild(ticket);
+            });
+        }
+
+        // ** MENU MANAGEMENT RENDER **
+
+        function renderMenuManagement() {
+            const menuList = document.getElementById('menu-list');
+            menuList.innerHTML = '';
+
+            currentMenu.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `
+                    <span>${item.name} (${item.category})</span>
+                    <span>${item.price.toLocaleString('uz-UZ')} so'm</span>
+                    <button onclick="deleteMenuItem(${item.id})">🗑️ O'chirish</button>
+                `;
+                menuList.appendChild(li);
+            });
+        }
+        
+        // ** HISOBOTLAR RENDER **
+        
+        function renderReports() { 
+            const totalSalesAmount = document.getElementById('total-sales-amount');
+            const completedOrdersList = document.getElementById('completed-orders-list');
+            completedOrdersList.innerHTML = '';
+            
+            let totalSales = 0;
+
+            if (completedOrders.length === 0) {
+                totalSalesAmount.textContent = "0 so'm";
+                completedOrdersList.innerHTML = '<p style="color: var(--warning);">Hozircha yakunlangan buyurtmalar yo\'q.</p>';
+                return;
+            }
+
+            completedOrders.forEach(order => {
+                totalSales += order.totalPaid;
+                
+                const listItem = document.createElement('li');
+                
+                const orderInfo = `
+                    <strong>${order.tableName}</strong> - 
+                    ${order.totalPaid.toLocaleString('uz-UZ')} so'm
+                    ${order.discount > 0 ? ` (<small>Chegirma: ${order.discount}%, Asli: ${order.totalOriginal.toLocaleString('uz-UZ')} so'm</small>)` : ''}
+                `;
+                
+                const orderTime = `
+                    <small>${new Date(order.time).toLocaleString('uz-UZ')}</small>
+                `;
+                
+                listItem.innerHTML = `<div>${orderInfo}</div><div>${orderTime}</div>`;
+                completedOrdersList.prepend(listItem); 
+            });
+
+            totalSalesAmount.textContent = totalSales.toLocaleString('uz-UZ') + " so'm";
+        }
+
+
+        // ------------------- POS FUNKSIYALARI -------------------
+        
+        // Stol qo'shish funksiyasi
+        function addTable() { 
+            const newTableId = tables.length > 0 ? tables[tables.length - 1].id + 1 : 1;
+            
+            const newTableName = prompt(`Yangi stol nomini kiriting (Masalan: Stol #${newTableId})`, `Stol #${newTableId}`);
+            
+            if (newTableName) {
+                tables.push({
+                    id: newTableId,
+                    name: newTableName,
+                    status: "Bo'sh", 
+                    order: [], 
+                    total: 0
+                });
+                saveData();
+                renderTables();
+                alert(`${newTableName} muvaffaqiyatli qo'shildi!`);
+            }
+        }
+
+        function selectTable(tableId) {
+            const table = tables.find(t => t.id === tableId);
+            if (table) {
+                selectedTable = table;
+                renderTables();
+                renderOrder();
+            }
+        }
+
+        function addItemToOrder(item) {
+            if (!selectedTable) {
+                alert("Iltimos, avval stolni tanlang!");
+                return;
+            }
+
+            const existingItem = selectedTable.order.find(o => o.id === item.id);
+
+            if (existingItem) {
+                existingItem.quantity += 1;
+            } else {
+                selectedTable.order.push({
+                    id: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: 1
+                });
+            }
+
+            selectedTable.status = "Band";
+            renderTables();
+            renderOrder();
+        }
+
+        function changeQuantity(index, delta) {
+            if (!selectedTable) return;
+
+            const item = selectedTable.order[index];
+            item.quantity += delta;
+
+            if (item.quantity <= 0) {
+                selectedTable.order.splice(index, 1);
+            }
+            
+            if (selectedTable.order.length === 0) {
+                selectedTable.status = "Bo'sh";
+            }
+
+            renderTables();
+            renderOrder();
+        }
+
+        function sendOrderToKDS() {
+            if (!selectedTable || selectedTable.order.length === 0) {
+                alert("Buyurtma ro'yxati bo'sh yoki stol tanlanmagan!");
+                return;
+            }
+
+            // Yangi buyurtma ob'ekti yaratish
+            const newOrder = {
+                id: Date.now(),
+                tableId: selectedTable.id,
+                tableName: selectedTable.name,
+                items: JSON.parse(JSON.stringify(selectedTable.order)), 
+                time: new Date().toISOString(),
+                status: "Tayyorlanmoqda" 
+            };
+            
+            kdsOrders.push(newOrder);
+            
+            selectedTable.status = "Band"; 
+            
+            saveData();
+            renderTables();
+            alert(`Buyurtma (${selectedTable.name}) Oshxonaga yuborildi!`);
+        }
+
+        // ------------------- HISOB-KITOB FUNKSIYALARI -------------------
+
+        function openCheckoutModal() {
+            if (!selectedTable || selectedTable.order.length === 0) {
+                alert("Buyurtma ro'yxati bo'sh!");
+                return;
+            }
+
+            const modal = document.getElementById('checkout-modal');
+            const modalTotal = document.getElementById('modal-total');
+            const modalTableInfo = document.getElementById('modal-table-info');
+            const discountInput = document.getElementById('discount-input');
+            
+            currentDiscount = 0;
+            discountInput.value = 0;
+
+            modalTableInfo.textContent = `Stol: ${selectedTable.name}`;
+            modalTotal.textContent = selectedTable.total.toLocaleString('uz-UZ') + " so'm";
+            calculateFinalTotal(selectedTable.total, 0);
+
+            discountInput.oninput = (e) => {
+                currentDiscount = parseInt(e.target.value) || 0;
+                if (currentDiscount < 0) currentDiscount = 0;
+                if (currentDiscount > 100) currentDiscount = 100;
+                calculateFinalTotal(selectedTable.total, currentDiscount);
+            };
+
+            modal.style.display = 'block';
+            selectedTable.status = "To'lovKutilyapti";
+            renderTables();
+        }
+
+        function calculateFinalTotal(total, discountPercent) {
+            const finalTotal = total * (1 - discountPercent / 100);
+            document.getElementById('modal-final-total').textContent = finalTotal.toLocaleString('uz-UZ') + " so'm";
+        }
+
+        function closeCheckoutModal() {
+            const modal = document.getElementById('checkout-modal');
+            modal.style.display = 'none';
+            
+            if (selectedTable && selectedTable.order.length > 0 && selectedTable.status === "To'lovKutilyapti") {
+                selectedTable.status = "Band";
+                renderTables();
+            }
+        }
+
+        function finalizeOrder() {
+            if (!selectedTable) return;
+
+            // 1. Yakunlangan buyurtmani saqlash (Hisobot uchun)
+            const discountPercent = parseInt(document.getElementById('discount-input').value) || 0;
+            const finalTotal = selectedTable.total * (1 - discountPercent / 100);
+
+            completedOrders.push({ 
+                id: Date.now(),
+                tableName: selectedTable.name,
+                items: JSON.parse(JSON.stringify(selectedTable.order)),
+                totalOriginal: selectedTable.total,
+                discount: discountPercent,
+                totalPaid: finalTotal,
+                time: new Date().toISOString()
+            });
+
+            // 2. Stol ma'lumotlarini tozalash
+            selectedTable.order = [];
+            selectedTable.total = 0;
+            selectedTable.status = "Bo'sh";
+            
+            saveData();
+            closeCheckoutModal();
+            renderTables();
+            renderOrder();
+            alert(`${selectedTable.name} uchun to'lov muvaffaqiyatli yakunlandi!`);
+            selectedTable = null; 
+        }
+
+        // ------------------- KDS FUNKSIYALARI -------------------
+
+        function completeKDSOrder(index) {
+            const order = kdsOrders[index];
+            order.status = 'Tayyor'; 
+            
+            saveData();
+            renderKDS();
+            alert(`Buyurtma (Stol ${order.tableId}) tayyor!`);
+        }
+
+        // ------------------- MENU MANAGEMENT FUNKSIYALARI -------------------
+
+        document.getElementById('menu-item-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('item-name').value;
+            const price = parseInt(document.getElementById('item-price').value);
+            const category = document.getElementById('item-category').value;
+
+            if (!name || isNaN(price) || price <= 0 || !category) {
+                alert("Iltimos, barcha maydonlarni to'g'ri to'ldiring.");
+                return;
+            }
+
+            const newItem = {
+                id: Date.now(),
+                name: name,
+                price: price,
+                category: category
+            };
+
+            currentMenu.push(newItem);
+            saveData();
+            renderMenuManagement();
+            renderMenu(); 
+            this.reset();
+        });
+
+        function deleteMenuItem(itemId) {
+            if (confirm("Haqiqatan ham ushbu mahsulotni o'chirmoqchimisiz?")) {
+                currentMenu = currentMenu.filter(item => item.id !== itemId);
+                saveData();
+                renderMenuManagement();
+                renderMenu(); 
+            }
+        }
+
+
+        // ------------------- BOSHLANISHI -------------------
+
+        window.onload = () => {
+            loadData();
+            renderTables();
+            renderMenu();
+            renderOrder(); 
+        };
+    </script>
+</body>
+</html>
